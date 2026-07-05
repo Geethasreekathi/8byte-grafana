@@ -1,0 +1,83 @@
+{
+  "uid": "app-overview",
+  "title": "Application",
+  "tags": ["application"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "region",
+        "type": "textbox",
+        "label": "AWS Region",
+        "current": { "text": "us-east-1", "value": "us-east-1" },
+        "query": "us-east-1"
+      },
+      {
+        "name": "environment",
+        "type": "textbox",
+        "label": "Environment",
+        "current": { "text": "dev", "value": "dev" },
+        "query": "dev"
+      },
+      {
+        "name": "loadbalancer",
+        "type": "textbox",
+        "label": "ALB dimension value (app/<name>/<id>)",
+        "current": { "text": "", "value": "" },
+        "query": "",
+        "description": "Get with: aws elbv2 describe-load-balancers --names $environment-app-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text | cut -d'/' -f2-"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "App Request Rate",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": { "unit": "reqps" },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "RequestCount",
+          "statistic": "Sum",
+          "period": "60",
+          "region": "$region",
+          "dimensions": { "LoadBalancer": "$loadbalancer" }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Database Request Rate (active connections)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+          "namespace": "AWS/RDS",
+          "metricName": "DatabaseConnections",
+          "statistic": "Average",
+          "region": "$region",
+          "dimensions": { "DBInstanceIdentifier": "$environment-postgres" }
+        }
+      ]
+    }
+  ]
+}

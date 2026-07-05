@@ -1,0 +1,12 @@
+# AWS access/secret key are NOT stored here — grafana-tools/deploy_dashboard.py
+# injects them as secureJsonData from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY at push time.
+apiVersion: 1
+
+datasources:
+  - name: CloudWatch
+    uid: cloudwatch
+    type: cloudwatch
+    jsonData:
+      authType: keys
+      defaultRegion: us-east-1
+    editable: true
