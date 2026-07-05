@@ -1,0 +1,74 @@
+{
+  "uid": "infra-overview",
+  "title": "Infrastructure",
+  "tags": ["infrastructure"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "region",
+        "type": "textbox",
+        "label": "AWS Region",
+        "current": { "text": "us-east-1", "value": "us-east-1" },
+        "query": "us-east-1"
+      },
+      {
+        "name": "environment",
+        "type": "textbox",
+        "label": "Environment",
+        "current": { "text": "dev", "value": "dev" },
+        "query": "dev"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "App EC2 CPU Utilization",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100 },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+          "namespace": "AWS/EC2",
+          "metricName": "CPUUtilization",
+          "statistic": "Average",
+          "region": "$region",
+          "dimensions": { "AutoScalingGroupName": "$environment-app-asg" }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "RDS CPU Utilization",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100 },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+          "namespace": "AWS/RDS",
+          "metricName": "CPUUtilization",
+          "statistic": "Average",
+          "region": "$region",
+          "dimensions": { "DBInstanceIdentifier": "$environment-postgres" }
+        }
+      ]
+    }
+  ]
+}
